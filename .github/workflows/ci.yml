@@ -18,10 +18,10 @@ jobs:
       - name: Build the SQL demo and integration test
         run: |
           cmake -S . -B build -G Ninja
-          cmake --build build --parallel 2 --target udb_sql_demo udb_sql_engine_test
+          cmake --build build --parallel 2 --target udb_sql_demo udb_sql_test udb_sql_engine_test
       - name: Verify SQL execution and persistence
         run: |
-          ctest --test-dir build --output-on-failure -R '^sql_engine$'
+          ctest --test-dir build --output-on-failure -R '^sql(_engine)?$'
           work_dir="$(mktemp -d)"
           ./build/udb_sql_demo "$work_dir/books.udb" > "$work_dir/actual.txt"
           printf '1 | Database Systems\n2 | Operating Systems\n' > "$work_dir/expected.txt"

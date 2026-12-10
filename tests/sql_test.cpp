@@ -50,6 +50,11 @@ void TestLexer() {
     Check(quote.Next().text == "'", "Escaped quote failed");
     Lexer reserved_prefix("SELECTED _from from2");
     for (int i = 0; i < 3; ++i) { Check(reserved_prefix.Next().type == TokenType::Identifier, "Keyword prefix misclassified"); }
+    Lexer comparison("<> <= < !=");
+    const auto standard_not_equal = comparison.Next();
+    Check(standard_not_equal.type == TokenType::NotEqual && standard_not_equal.text == "<>" &&
+          comparison.Next().type == TokenType::LessEqual && comparison.Next().type == TokenType::Less &&
+          comparison.Next().type == TokenType::NotEqual, "Comparison token mismatch");
     for (const auto input : {"@", "#", "\"name\"", "'unterminated", "'''"}) {
         Reject([&] { Lexer lexer(input); lexer.Next(); });
     }
@@ -112,6 +117,9 @@ void TestSelectAndErrors() {
     Check(!single.select_all && single.column_names == std::vector<std::string>{"id"}, "Single projection AST wrong");
     const auto multi = std::get<SelectStatement>(Parser::Parse("SELECT id, Name FROM t;"));
     Check(!multi.select_all && multi.column_names == std::vector<std::string>({"id", "Name"}), "Projection order/spelling lost");
+    const auto not_equal = std::get<SelectStatement>(Parser::Parse("SELECT id FROM t WHERE id <> 1"));
+    Check(std::get<ComparisonExpression>(not_equal.predicate->node).op == ComparisonOperator::NotEqual,
+          "SQL standard not-equal predicate missing");
     for (const auto input : {"", " ", ";", "SELECT * t", "SELECT * FROM", "SELECT FROM t", "SELECT id, FROM t",
          "SELECT *, id FROM t", "SELECT id, * FROM t", "SELECT * FROM t WHERE", "SELECT * FROM t JOIN u",
          "SELECT * FROM t;;", "SELECT * FROM t; SELECT * FROM u", "UPDATE t", "DELETE t", "DROP t", "ALTER TABLE t"}) {
