@@ -47,8 +47,11 @@ target_link_libraries(udb_sql_engine PUBLIC udb_executor udb_binder)
 add_executable(udb src/main.cpp)
 target_link_libraries(udb PRIVATE udb_storage)
 
+add_executable(udb_sql_demo examples/sql_demo.cpp)
+target_link_libraries(udb_sql_demo PRIVATE udb_sql_engine)
+
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    foreach(target udb udb_storage udb_types udb_catalog udb_sql udb_binder udb_planner udb_executor udb_sql_engine)
+    foreach(target udb udb_sql_demo udb_storage udb_types udb_catalog udb_sql udb_binder udb_planner udb_executor udb_sql_engine)
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
     endforeach()
 endif()
