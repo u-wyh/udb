@@ -1,0 +1,28 @@
+name: UDB SQL demo
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the SQL demo and integration test
+        run: |
+          cmake -S . -B build -G Ninja
+          cmake --build build --parallel 2 --target udb_sql_demo udb_sql_test udb_sql_engine_test
+      - name: Verify SQL execution and persistence
+        run: |
+          ctest --test-dir build --output-on-failure -R '^sql(_engine)?$'
+          work_dir="$(mktemp -d)"
+          ./build/udb_sql_demo "$work_dir/books.udb" > "$work_dir/actual.txt"
+          printf '1 | Database Systems\n2 | Operating Systems\n' > "$work_dir/expected.txt"
+          diff -u "$work_dir/expected.txt" "$work_dir/actual.txt"

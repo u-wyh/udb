@@ -104,6 +104,10 @@ Token Lexer::Next() {
                 Advance();
                 return {TokenType::LessEqual, "<=", start};
             }
+            if (position_.offset < input_.size() && input_[position_.offset] == '>') {
+                Advance();
+                return {TokenType::NotEqual, "<>", start};
+            }
             return {TokenType::Less, "<", start};
         case '>':
             if (position_.offset < input_.size() && input_[position_.offset] == '=') {
