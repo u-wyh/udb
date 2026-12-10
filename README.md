@@ -8,6 +8,8 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+只构建程序和库时，可用 `cmake -S . -B build -DBUILD_TESTING=OFF` 配置。
+
 `Database::Create("test.udb")` 创建数据库，`Database::Open("test.udb")` 恢复已有数据库；二者返回拥有实例的 `unique_ptr`，通过 `GetCatalog()` 访问表。
 
 调用方必须显式 `Flush()` 或 `Close()`：先刷数据页，再将元数据写入 `.meta.tmp`，flush/close 后 rename 替换 `.meta`。Close 成功后先前取得的引用失效；析构不自动保存。一次只允许一个实例操作同一数据库。
